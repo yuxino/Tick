@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/tick-icon.png" width="96" alt="Tick">
   <h1>Tick</h1>
-  <p>Make system-scheduled tasks easy to understand and edit on macOS and Windows.</p>
+  <p>A desktop app for scheduling Node.js scripts on macOS and Windows.</p>
   <p>
     <a href="https://tick.yuxino.cn">Website</a>
     · <a href="https://github.com/yuxino/tick/releases/latest">Download the latest release</a>
@@ -25,8 +25,8 @@
 
 - Create, edit, disable, run, and delete tasks.
 - Schedule tasks by calendar or fixed interval, and inspect them in a monthly calendar.
-- Write Node.js directly, or select a `.js` file and a Node executable.
-- Test scripts before saving and inspect stdout, stderr, and the task definition.
+- Write a Node.js script in Tick, or select a `.js` file and a Node executable.
+- Test scripts written in Tick's editor before saving. Inspect task logs (stdout and stderr) and the task definition.
 - Optionally use DeepSeek to turn a description into an editable draft.
 
 On macOS, Tick uses the current user's LaunchAgents; on Windows, it uses the current user's Task Scheduler. Tick only manages tasks it creates with its own ownership marker. It does not modify other system tasks or request administrator privileges. Fixed intervals range from 60 seconds to 31 days on Windows; the minimum on macOS is 1 second.
@@ -35,7 +35,7 @@ On macOS, Tick uses the current user's LaunchAgents; on Windows, it uses the cur
 
 The [latest release](https://github.com/yuxino/tick/releases/latest) provides an Apple Silicon macOS DMG and per-user NSIS installers for Windows x64 and ARM64. The Windows x64 build has passed [installation and core interaction checks](docs/validation/windows-11-arm64-x64-compat-2026-08-31.md) in the x64 compatibility environment on Windows 11 ARM64. The Windows ARM64 build has passed CI and architecture checks; native interaction has not yet been validated. The macOS package is not notarized by Apple, and the Windows packages are not Authenticode-signed, so your system may show a source or publisher warning.
 
-Version 0.1.4 is the bootstrap release for in-app updates: users on 0.1.3 or earlier need to install manually from Releases once. After that, open **Settings → Application Updates** to check for updates, read release notes, and install a signature-verified update. Tick does not download updates in the background or install them silently.
+In-app updates are available from version 0.1.4. Users on 0.1.3 or earlier need to install manually from Releases once. After that, open **Settings → Application Updates** to check for updates, read release notes, and install a signature-verified update. Tick does not download updates in the background or install them silently.
 
 JavaScript tasks require a separately installed Node.js runtime. Tick detects available versions but does not install Node.js or modify PATH. Scheduled tasks do not load interactive shell profiles; use absolute paths for Node, scripts, and working directories.
 
