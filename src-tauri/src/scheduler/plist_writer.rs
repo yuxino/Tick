@@ -189,6 +189,90 @@ mod tests {
     }
 
     #[test]
+    fn gui_path_detection_and_launchagent_execution_share_resolved_node() {
+        use crate::scheduler::runtime;
+        const FIXTURE: &str = "TICK_NODE_DISCOVERY_FIXTURE";
+        if let Some(root) = std::env::var_os(FIXTURE) {
+            let root = PathBuf::from(root);
+            let node = root
+                .join("aliases/default/bin/node")
+                .canonicalize()
+                .unwrap();
+            let expected_node = node.to_string_lossy().into_owned();
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            runtime.block_on(async {
+                let status = runtime::detect_default_node_runtime().await;
+                assert!(status.available, "{:?}", status.reason);
+                assert_eq!(
+                    status.executable_path.as_deref(),
+                    Some(expected_node.as_str())
+                );
+                assert_eq!(
+                    runtime::default_node_command().await.unwrap(),
+                    vec![expected_node.clone()]
+                );
+            });
+            let script = root.join("task with spaces.js");
+            fs::write(&script, "console.log('tick-gui-node-ok');").unwrap();
+            for interpreter in ["", "node --no-warnings", "/usr/bin/env node --no-warnings"] {
+                let mut job = job(ScheduleMode::Interval, 0, 60);
+                job.execution.interpreter = interpreter.into();
+                runtime
+                    .block_on(runtime::ensure_node_runtime_for_execution(&job.execution))
+                    .unwrap();
+                let args = command_args(
+                    &job,
+                    &super::super::executor::MaterializedExecution {
+                        inline_script_path: Some(script.clone()),
+                    },
+                )
+                .unwrap();
+                assert_eq!(args[0], expected_node);
+                if !interpreter.is_empty() {
+                    assert_eq!(args[1], "--no-warnings");
+                }
+                let plist = build_plist(&job, args.clone());
+                assert_eq!(
+                    plist["ProgramArguments"].as_array().unwrap()[0].as_string(),
+                    Some(expected_node.as_str())
+                );
+                let output = std::process::Command::new(&args[0])
+                    .args(&args[1..])
+                    .output()
+                    .unwrap();
+                assert!(output.status.success(), "{:?}", output.stderr);
+                assert_eq!(
+                    String::from_utf8_lossy(&output.stdout).trim(),
+                    "tick-gui-node-ok"
+                );
+            }
+            return;
+        }
+        // Isolate PATH in a subprocess, avoiding process-global environment races.
+        let node = super::super::runtime_macos::resolve_command(vec!["node".into()]).unwrap();
+        let root = std::env::temp_dir().join(format!("tick gui node {}", uuid::Uuid::new_v4()));
+        let bin = root.join("aliases/default/bin");
+        fs::create_dir_all(&bin).unwrap();
+        std::os::unix::fs::symlink(&node[0], bin.join("node")).unwrap();
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "scheduler::plist_writer::tests::gui_path_detection_and_launchagent_execution_share_resolved_node", "--nocapture"])
+            .env("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
+            .env("FNM_DIR", &root)
+            .env(FIXTURE, &root)
+            .output().unwrap();
+        fs::remove_dir_all(root).unwrap();
+        assert!(
+            output.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
     fn calendar_schedule_uses_start_calendar_interval() {
         let plist = build_plist(
             &job(ScheduleMode::Calendar, 0, 30),

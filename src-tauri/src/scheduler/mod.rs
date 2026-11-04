@@ -11,6 +11,8 @@ pub mod paths;
 pub mod plist_writer;
 pub mod registry;
 pub mod runtime;
+#[cfg(target_os = "macos")]
+mod runtime_macos;
 #[cfg(target_os = "windows")]
 pub(crate) mod task_scheduler;
 #[cfg(any(target_os = "windows", test))]

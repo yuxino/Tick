@@ -37,7 +37,7 @@ The [latest release](https://github.com/yuxino/tick/releases/latest) provides an
 
 In-app updates are available from version 0.1.4. Users on 0.1.3 or earlier need to install manually from Releases once. After that, open **Settings → Application Updates** to check for updates, read release notes, and install a signature-verified update. Tick does not download updates in the background or install them silently.
 
-JavaScript tasks require a separately installed Node.js runtime. Tick detects available versions but does not install Node.js or modify PATH. Scheduled tasks do not load interactive shell profiles; use absolute paths for Node, scripts, and working directories.
+JavaScript tasks require a separately installed Node.js runtime. Tick detects available versions but does not install Node.js or modify PATH. Scheduled tasks do not load interactive shell profiles. On macOS, detection also checks Homebrew/official install locations, fnm’s default alias, and Volta’s usual directory; default Node commands use the resolved absolute path for both test runs and scheduled tasks. For other version managers, select the Node executable explicitly.
 
 ## Data and privacy
 

@@ -105,7 +105,12 @@ fn default_node_commands() -> Vec<Vec<String>> {
         commands.push(vec!["node.exe".to_string()]);
         commands
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "macos")]
+    {
+        let command = interpreter_parts("").expect("默认 Node.js 命令必须有效");
+        vec![super::runtime_macos::resolve_command(command.clone()).unwrap_or(command)]
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         vec![interpreter_parts("").expect("默认 Node.js 命令必须有效")]
     }
@@ -129,7 +134,11 @@ fn is_default_node_command(command: &[String]) -> bool {
             .first()
             .is_some_and(|program| is_node_executable(program) && is_bare_program(program))
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "macos")]
+    {
+        super::runtime_macos::default_node_prefix(command).is_some()
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         command == ["/usr/bin/env", "node"]
             || command
@@ -158,6 +167,7 @@ fn is_node_executable(value: &str) -> bool {
     )
 }
 
+#[cfg(any(not(target_os = "macos"), test))]
 fn is_bare_program(value: &str) -> bool {
     Path::new(value)
         .parent()

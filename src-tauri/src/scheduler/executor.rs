@@ -35,7 +35,7 @@ pub fn command_args(
                 .inline_script_path
                 .as_ref()
                 .ok_or_else(|| "缺少内联脚本路径".to_string())?;
-            let mut args = interpreter_parts(&job.execution.interpreter)?;
+            let mut args = execution_interpreter_parts(&job.execution.interpreter)?;
             args.push(script.display().to_string());
             args.extend(extra_args);
             Ok(args)
@@ -47,14 +47,14 @@ pub fn command_args(
                 args.extend(extra_args);
                 Ok(args)
             } else {
-                let mut args = interpreter_parts(&job.execution.interpreter)?;
+                let mut args = execution_interpreter_parts(&job.execution.interpreter)?;
                 args.push(script);
                 args.extend(extra_args);
                 Ok(args)
             }
         }
         ExecutionMode::Interpreter => {
-            let mut args = interpreter_parts(&job.execution.interpreter)?;
+            let mut args = execution_interpreter_parts(&job.execution.interpreter)?;
             if !job.execution.script_path.trim().is_empty() {
                 args.push(job.execution.script_path.trim().to_string());
             }
@@ -210,6 +210,14 @@ fn normalize_inline_script(job: &ScheduledJob) -> String {
     } else {
         format!("{script}\n")
     }
+}
+
+fn execution_interpreter_parts(value: &str) -> Result<Vec<String>, String> {
+    let parts = interpreter_parts(value)?;
+    #[cfg(target_os = "macos")]
+    return super::runtime_macos::resolve_command(parts);
+    #[cfg(not(target_os = "macos"))]
+    Ok(parts)
 }
 
 pub(crate) fn interpreter_parts(value: &str) -> Result<Vec<String>, String> {

@@ -37,7 +37,7 @@ macOS 使用当前用户 LaunchAgent，Windows 使用当前用户 Task Scheduler
 
 从 v0.1.4 开始支持应用内更新；v0.1.3 及更旧版本需先从 Releases 手动安装一次。之后可在“设置 → 应用更新”中主动检查、查看版本说明并安装经过签名验证的更新；Tick 不会后台下载或静默安装。
 
-JavaScript 任务需要用户自行安装 Node.js。Tick 会检测可用版本，但不会安装 Node.js 或修改 PATH。调度环境不读取交互式 shell profile，Node、脚本和工作目录建议填写绝对路径。
+JavaScript 任务需要用户自行安装 Node.js。Tick 会检测可用版本，但不会安装 Node.js 或修改 PATH。调度环境不读取交互式 shell profile。macOS 还会检查 Homebrew／官方安装目录、fnm 默认别名和 Volta 常用目录；默认 Node 命令在试运行和定时执行时均使用解析后的绝对路径。其他版本管理器请手动选择 Node 可执行文件。
 
 ## 数据与隐私
 
