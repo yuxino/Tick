@@ -1,14 +1,9 @@
 <div align="center">
-  <img src="public/tick-icon.png" width="96" alt="Tick">
+  <img src="docs/brand/product-icon.png" width="96" height="96" alt="Tick">
   <h1>Tick</h1>
-  <p>A desktop app for scheduling Node.js scripts on macOS and Windows.</p>
-  <p>
-    <a href="https://tick.yuxino.cn">Website</a>
-    · <a href="https://github.com/yuxino/tick/releases/latest">Download the latest release</a>
-    · <a href="#development">Run from source</a>
-    · <a href="https://github.com/yuxino/tick/issues">Issues</a>
-  </p>
-  <p>English · <a href="README_ZH.md">简体中文</a></p>
+  <p>Schedule Node.js scripts on macOS and Windows and check the logs after each run.</p>
+  <p><a href="https://tick.yuxino.cn/en/">Website</a> · <a href="https://github.com/yuxino/tick/releases/latest">Download the latest release</a> · <a href="#development">Run from source</a> · <a href="https://github.com/yuxino/tick/issues">Issues</a></p>
+  <p><strong>English</strong> · <a href="README_ZH.md">简体中文</a></p>
 </div>
 
 <!-- project-demo-v1 -->

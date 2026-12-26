@@ -1,14 +1,9 @@
 <div align="center">
-  <img src="public/tick-icon.png" width="96" alt="Tick">
+  <img src="docs/brand/product-icon.png" width="96" height="96" alt="Tick">
   <h1>Tick</h1>
-  <p>在 macOS 和 Windows 上编写、定时运行 Node.js 脚本的桌面应用。</p>
-  <p>
-    <a href="https://tick.yuxino.cn">官网</a>
-    · <a href="https://github.com/yuxino/tick/releases/latest">下载最新版</a>
-    · <a href="#开发">从源码运行</a>
-    · <a href="https://github.com/yuxino/tick/issues">Issue</a>
-  </p>
-  <p><a href="README.md">English</a> · 简体中文</p>
+  <p>在 macOS 和 Windows 上定时运行 Node.js 脚本，随时查看每次运行的日志。</p>
+  <p><a href="https://tick.yuxino.cn">官网</a> · <a href="https://github.com/yuxino/tick/releases/latest">下载最新版</a> · <a href="#开发">从源码运行</a> · <a href="https://github.com/yuxino/tick/issues">反馈问题</a></p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
 </div>
 
 <!-- project-demo-v1 -->
