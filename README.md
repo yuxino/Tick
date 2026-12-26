@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/brand/product-icon.png" width="96" height="96" alt="Tick">
+  <a href="docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Tick@main/docs/brand/product-icon.png" width="96" height="96" alt="Tick"></a>
   <h1>Tick</h1>
   <p>Schedule Node.js scripts on macOS and Windows and check the logs after each run.</p>
   <p><a href="https://tick.yuxino.cn/en/">Website</a> · <a href="https://github.com/yuxino/tick/releases/latest">Download the latest release</a> · <a href="#development">Run from source</a> · <a href="https://github.com/yuxino/tick/issues">Issues</a></p>
