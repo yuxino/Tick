@@ -1,10 +1,10 @@
 {
   "format": "yuxino-installer-lock-v2",
   "source": "yuxino/desktop-installer",
-  "version": "2.1.2",
+  "version": "2.3.0",
   "product": "tick",
   "repository": "https://github.com/yuxino/tick",
-  "size": 930353,
-  "unpackedSize": 3327956,
-  "sha256": "c570b26948dae909b4da1d6574e22dda56843a7868c5a7c841711d786312af60"
+  "size": 861905,
+  "unpackedSize": 3419599,
+  "sha256": "2674497ac7b92f3e3624fa966bda144ed8d055cbfcec419f3f6fadb049760217"
 }
