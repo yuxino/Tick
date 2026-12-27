@@ -10,9 +10,9 @@
 ## 演示
 
 <div align="center">
-  <p><a href="docs/demos/demo.mp4"><img src="docs/demos/preview.gif" alt="Tick"></a></p>
+  <p><img src="docs/demos/preview.gif" alt="Tick 运行任务并显示日志"></p>
   <p>设置任务、触发运行，再查看执行结果和日志。</p>
-  <p><a href="docs/demos/demo.mp4">观看视频</a></p>
+  <p><a href="docs/demos/demo.mp4">查看 GitHub 上的 MP4 文件</a></p>
 </div>
 <!-- /project-demo-v1 -->
 

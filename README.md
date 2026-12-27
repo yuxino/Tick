@@ -10,9 +10,9 @@
 ## Demo
 
 <div align="center">
-  <p><a href="docs/demos/demo.mp4"><img src="docs/demos/preview.gif" alt="Tick"></a></p>
+  <p><img src="docs/demos/preview.gif" alt="Tick running a task and showing the log"></p>
   <p>Set up a task, run it, then inspect the result and logs.</p>
-  <p><a href="docs/demos/demo.mp4">Watch video</a></p>
+  <p><a href="docs/demos/demo.mp4">View MP4 file on GitHub</a></p>
 </div>
 <!-- /project-demo-v1 -->
 
