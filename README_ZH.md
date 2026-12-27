@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Tick@main/docs/brand/product-icon.png" width="96" height="96" alt="Tick"></a>
+  <a href="docs/brand/product-icon.png"><img src="https://cdn.jsdelivr.net/gh/yuxino/Tick@main/docs/brand/product-icon.png" width="96" alt="Tick"></a>
   <h1>Tick</h1>
   <p>在 macOS 和 Windows 上定时运行 Node.js 脚本，随时查看每次运行的日志。</p>
   <p><a href="https://tick.yuxino.cn">官网</a> · <a href="https://github.com/yuxino/tick/releases/latest">下载最新版</a> · <a href="#开发">从源码运行</a> · <a href="https://github.com/yuxino/tick/issues">反馈问题</a></p>
