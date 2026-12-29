@@ -45,13 +45,26 @@ DeepSeek 完全可选。不使用时，Tick 不需要 API Key；使用时，任�
 
 ## 开发
 
-需要 Node.js 22 和 Rust。macOS 还需要 Xcode Command Line Tools；Windows 需要 Microsoft C++ Build Tools 和 WebView2。
+请使用带有 npm 和 Corepack 的最新版 Node.js 22.x，并安装 Rust。macOS 还需要 Xcode Command Line Tools；Windows 需要 Microsoft C++ Build Tools 和 WebView2。
 
 ```bash
-npm install
+corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 npm run tauri dev
 npm run check
-npm run tauri build
+```
+
+在本机试装时，运行下面对应平台的命令。这样只打包应用，不生成更新包，也无需更新签名密钥。发布流程会在推送版本标签时为更新包签名。
+
+macOS（zsh 或 Bash）
+
+```sh
+npm run tauri build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
+Windows（PowerShell 7.3 及以上，使用默认参数传递方式）
+
+```powershell
+node scripts/build-windows.mjs --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
 ```
 
 CI 会在 Apple 芯片 macOS、Windows x64 和 Windows ARM64 上检查代码并构建安装包；Intel Mac 尚未验证。贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请使用[私密漏洞报告](https://github.com/yuxino/tick/security/advisories/new)。

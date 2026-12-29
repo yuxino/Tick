@@ -27,7 +27,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -39,11 +39,14 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
+      - name: Check the lockfile and release versions
+        run: node scripts/verify-version.mjs
+
       - name: Install frontend dependencies
-        run: npm ci
+        run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 
       - name: Check code
-        run: npm run check
+        run: corepack pnpm run check
 
       - name: Import persistent macOS signing identity
         if: github.event_name != 'pull_request'
@@ -124,7 +127,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -137,11 +140,14 @@ jobs:
           workspaces: src-tauri -> target
           shared-key: windows-${{ matrix.arch }}
 
+      - name: Check the lockfile and release versions
+        run: node scripts/verify-version.mjs
+
       - name: Install frontend dependencies
-        run: npm ci
+        run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 
       - name: Check code
-        run: npm run check
+        run: corepack pnpm run check
 
       - name: Build privacy-preserving Windows installer
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}

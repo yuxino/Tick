@@ -45,13 +45,26 @@ DeepSeek is entirely optional. Tick needs no API key unless you use it. When ena
 
 ## Development
 
-Requires Node.js 22 and Rust, plus Xcode Command Line Tools on macOS or Microsoft C++ Build Tools and WebView2 on Windows.
+Use Rust and the latest Node.js 22.x with npm and Corepack. You also need Xcode Command Line Tools on macOS or Microsoft C++ Build Tools and WebView2 on Windows.
 
 ```bash
-npm install
+corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 npm run tauri dev
 npm run check
-npm run tauri build
+```
+
+To try a local installer, use the command for your platform below. These commands skip updater files, so you don’t need an updater signing key. The release workflow signs updates on version tags.
+
+macOS (zsh or Bash)
+
+```sh
+npm run tauri build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
+Windows (PowerShell 7.3+ with default argument passing)
+
+```powershell
+node scripts/build-windows.mjs --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
 ```
 
 CI checks the code and builds installers for Apple Silicon macOS, Windows x64, and Windows ARM64. Intel Macs have not been validated. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Please use [private vulnerability reporting](https://github.com/yuxino/tick/security/advisories/new) for security issues.
