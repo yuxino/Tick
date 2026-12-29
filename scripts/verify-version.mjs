@@ -1,12 +1,27 @@
-import { readFile } from "node:fs/promises";
+import { lstat, readdir, readFile } from "node:fs/promises";
 
-const [packageJson, packageLock, tauriConfig, cargoToml, cargoLock] = await Promise.all([
+const [packageJson, rootFiles, tauriConfig, cargoToml, cargoLock] = await Promise.all([
   readJson("package.json"),
-  readJson("package-lock.json"),
+  readdir(new URL("../", import.meta.url)),
   readJson("src-tauri/tauri.conf.json"),
   readText("src-tauri/Cargo.toml"),
   readText("src-tauri/Cargo.lock"),
 ]);
+
+// pnpm locks dependencies, not the application's own release version.
+const locks = rootFiles.filter((name) =>
+  ["pnpm-lock.yaml", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock"].includes(name),
+);
+if (locks.length !== 1 || locks[0] !== "pnpm-lock.yaml") {
+  throw new Error("Tick requires pnpm-lock.yaml as its only root lockfile.");
+}
+const lock = await lstat(new URL("../pnpm-lock.yaml", import.meta.url));
+if (!lock.isFile() || lock.size === 0) {
+  throw new Error("Tick requires a non-empty pnpm-lock.yaml file.");
+}
+if (!/^pnpm@\d+\.\d+\.\d+\+sha512\.[0-9a-f]{128}$/.test(packageJson.packageManager)) {
+  throw new Error("Pin pnpm with its exact version and SHA-512 in package.json.");
+}
 
 const cargoPackageVersion = cargoToml.match(
   /^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m,
@@ -17,8 +32,6 @@ const cargoLockVersion = cargoLock.match(
 const expected = packageJson.version;
 const versions = new Map([
   ["package.json", expected],
-  ["package-lock.json", packageLock.version],
-  ['package-lock.json packages[""]', packageLock.packages?.[""]?.version],
   ["src-tauri/tauri.conf.json", tauriConfig.version],
   ["src-tauri/Cargo.toml", cargoPackageVersion],
   ["src-tauri/Cargo.lock", cargoLockVersion],

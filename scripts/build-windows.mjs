@@ -37,7 +37,7 @@ const env = {
 
 const tauri = join(workspace, "node_modules", "@tauri-apps", "cli", "tauri.js");
 if (!existsSync(tauri)) {
-  throw new Error(`Tauri CLI not found at ${tauri}; run npm ci first.`);
+  throw new Error(`Tauri CLI not found at ${tauri}; run corepack pnpm install --frozen-lockfile first.`);
 }
 
 const result = spawnSync(

@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.1.7",
   "type": "module",
+  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8",
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild@0.28.2", "fsevents@2.3.3"]
+  },
   "scripts": {
     "branding:verify": "node scripts/verify-app-branding.mjs Tick",
     "dev": "vite",
@@ -21,6 +25,8 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/language": "^6.12.4",
+    "@codemirror/state": "6.6.0",
+    "@codemirror/view": "6.42.0",
     "@lezer/highlight": "^1.2.3",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2.5.5",
