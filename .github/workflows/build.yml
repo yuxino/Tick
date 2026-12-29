@@ -46,7 +46,12 @@ jobs:
         run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 
       - name: Check code
+        if: github.event_name != 'pull_request'
         run: corepack pnpm run check
+
+      - name: Check PR code before Tauri builds the frontend
+        if: github.event_name == 'pull_request'
+        run: corepack pnpm exec node .github/scripts/check-pull-request.cjs
 
       - name: Import persistent macOS signing identity
         if: github.event_name != 'pull_request'
@@ -147,7 +152,12 @@ jobs:
         run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
 
       - name: Check code
+        if: github.event_name != 'pull_request'
         run: corepack pnpm run check
+
+      - name: Check PR code before Tauri builds the frontend
+        if: github.event_name == 'pull_request'
+        run: corepack pnpm exec node .github/scripts/check-pull-request.cjs
 
       - name: Build privacy-preserving Windows installer
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
