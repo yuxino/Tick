@@ -20,7 +20,11 @@ const checks = [
 // Fail closed if a future change moves checks or changes the bundler hook.
 assert.equal(scripts.check, checks + " && npm run build");
 assert.ok(!scripts.precheck && !scripts.postcheck);
-assert.equal(scripts.build, "npm run branding:verify && tsc && vite build");
+assert.equal(scripts.build, "node scripts/build-frontend.mjs");
+const buildScript = readFileSync("scripts/build-frontend.mjs", "utf8");
+assert.ok(buildScript.includes("scripts/verify-app-branding.mjs"));
+assert.ok(buildScript.includes("node_modules/typescript/bin/tsc"));
+assert.ok(buildScript.includes("node_modules/vite/bin/vite.js"));
 const windows = process.platform === "win32";
 const base = read("src-tauri/tauri.conf.json");
 const platform = read(windows ? "src-tauri/tauri.windows.conf.json" : "src-tauri/tauri.macos.conf.json");

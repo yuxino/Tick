@@ -7,6 +7,10 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig({
   plugins: [react()],
   clearScreen: false,
+  build: {
+    // Tauri bundles local desktop assets directly; skip unused gzip size reporting.
+    reportCompressedSize: false,
+  },
   server: {
     port: 1420,
     strictPort: true,
