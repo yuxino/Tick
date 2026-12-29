@@ -44,6 +44,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
         with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           workspaces: src-tauri -> target
 
       - name: Check the lockfile and release versions
@@ -165,6 +166,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
         with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           workspaces: src-tauri -> target
           shared-key: windows-${{ matrix.arch }}
 
