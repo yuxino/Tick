@@ -14,10 +14,17 @@ on:
 permissions:
   contents: read
 
+# Only superseded PR builds share a cancellation group. Main, tag and
+# explicitly dispatched builds remain independent.
+concurrency:
+  group: tick-build-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build macOS app
     runs-on: macos-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 30 || 360 }}
 
     steps:
       - name: Checkout
@@ -41,6 +48,21 @@ jobs:
 
       - name: Check the lockfile and release versions
         run: node scripts/verify-version.mjs
+
+      - name: Resolve pinned pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: |
+          set -euo pipefail
+          store_path="$(corepack pnpm store path --silent | tr -d '\r')"
+          test -n "$store_path"
+          printf 'path=%s\n' "$store_path" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm dependency store
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: tick-pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json') }}
 
       - name: Install frontend dependencies
         run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
@@ -111,6 +133,7 @@ jobs:
   windows:
     name: Build Windows ${{ matrix.arch }} installer
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 30 || 360 }}
     permissions:
       contents: read
     strategy:
@@ -147,6 +170,21 @@ jobs:
 
       - name: Check the lockfile and release versions
         run: node scripts/verify-version.mjs
+
+      - name: Resolve pinned pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: |
+          set -euo pipefail
+          store_path="$(corepack pnpm store path --silent | tr -d '\r')"
+          test -n "$store_path"
+          printf 'path=%s\n' "$store_path" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm dependency store
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: tick-pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'package.json') }}
 
       - name: Install frontend dependencies
         run: corepack pnpm install --frozen-lockfile --strict-peer-dependencies --config.strict-dep-builds=true
