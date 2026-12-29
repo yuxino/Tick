@@ -11,6 +11,7 @@
     "branding:verify": "node scripts/verify-app-branding.mjs Tick",
     "dev": "vite",
     "build": "node scripts/build-frontend.mjs",
+    "test": "vitest run src scripts/updater-release.test.mjs && node --test scripts/build-frontend.test.mjs scripts/scan-binary-paths.test.mjs",
     "check": "npm run version:verify && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked && npm run test:path-privacy && npm run test:updater && npm run test:resources && npm run build",
     "build:windows": "node scripts/build-windows.mjs",
     "test:path-privacy": "node --test scripts/scan-binary-paths.test.mjs",
@@ -42,9 +43,9 @@
     "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
+    "@vitejs/plugin-react": "6.4.0",
     "typescript": "~5.8.3",
-    "vite": "^7.0.4",
+    "vite": "8.4.6",
     "vitest": "^4.1.11"
   }
 }
