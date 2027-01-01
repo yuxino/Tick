@@ -41,9 +41,6 @@ export function JobFormModal({
   const [schedulePreset, setSchedulePreset] = useState<SchedulePreset>("daily");
   const executionMode = Form.useWatch(["execution", "mode"], form) as ExecutionMode | undefined;
   const schedule = Form.useWatch("schedule", form) as JobSchedule | undefined;
-  const execution = Form.useWatch("execution", form) as JobExecution | undefined;
-  const inlineScript = Form.useWatch(["execution", "inlineScript"], form) as string | undefined;
-  const workingDirectory = Form.useWatch(["execution", "workingDirectory"], form) as string | undefined;
 
   const extensions = useMemo(() => [tickEditorTheme, javascript({ jsx: true, typescript: true })], []);
 
@@ -63,8 +60,7 @@ export function JobFormModal({
   }
 
   const previewSchedule = schedule ?? defaultSchedule;
-  const previewExecution = execution ?? defaultExecution(capabilities);
-  const currentExecutionMode = (executionMode ?? previewExecution.mode ?? "inline_shell") as ExecutionMode;
+  const currentExecutionMode = executionMode ?? "inline_shell";
 
   function getSchedule() {
     return form.getFieldValue("schedule") ?? defaultSchedule;
@@ -161,12 +157,17 @@ export function JobFormModal({
     });
   }
 
+  function getExecution() {
+    return form.getFieldsValue().execution ?? defaultExecution(capabilities);
+  }
+
   function changeExecutionMode(nextMode: ExecutionMode) {
+    const execution = getExecution();
     form.setFieldsValue({
       execution: {
-        ...previewExecution,
+        ...execution,
         mode: nextMode,
-        interpreter: nextMode === "inline_shell" ? capabilities.defaultInterpreter : previewExecution.interpreter || capabilities.defaultInterpreter,
+        interpreter: nextMode === "inline_shell" ? capabilities.defaultInterpreter : execution.interpreter || capabilities.defaultInterpreter,
       },
     });
   }
@@ -266,8 +267,7 @@ export function JobFormModal({
               <SectionTitle title="脚本内容" />
               <ScriptComposer
                 mode={currentExecutionMode}
-                currentScript={inlineScript ?? previewExecution.inlineScript}
-                workingDirectory={workingDirectory}
+                getExecution={getExecution}
                 scriptPathExample={capabilities.scriptPathExample}
                 extensions={extensions}
                 onModeChange={changeExecutionMode}
@@ -398,15 +398,13 @@ function ScheduleComposer({
 
 function ScriptComposer({
   mode,
-  currentScript,
-  workingDirectory,
+  getExecution,
   scriptPathExample,
   extensions,
   onModeChange,
 }: {
   mode: ExecutionMode;
-  currentScript: string;
-  workingDirectory?: string;
+  getExecution: () => JobExecution;
   scriptPathExample: string;
   extensions: Extension[];
   onModeChange: (mode: ExecutionMode) => void;
@@ -415,6 +413,7 @@ function ScriptComposer({
   const [debugResult, setDebugResult] = useState<RunNodeScriptDebugResponse>();
 
   async function handleDebugScript() {
+    const { inlineScript: currentScript = "", workingDirectory } = getExecution();
     if (!currentScript.trim()) {
       message.warning("没有可运行的脚本内容");
       return;
