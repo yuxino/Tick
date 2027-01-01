@@ -1,5 +1,5 @@
 import { Alert, Button, Input, Modal, Space, Typography, message } from "antd";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { generateAutomation, type AutomationDraft } from "../services/scheduler";
 import type { SchedulerCapabilities } from "../types/scheduler";
 import { friendlyError } from "../utils/errors";
@@ -17,27 +17,46 @@ export function AutomationModal({ open, capabilities, onCancel, onManual, onGene
   const [generating, setGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string>();
 
-  function switchToManual() {
+  // The parent keeps this component mounted between modal sessions.
+  const pending = useRef<symbol | null>(null);
+  useEffect(() => () => {
+    pending.current = null;
+  }, []);
+
+  function invalidateDraft() {
+    pending.current = null;
+    setGenerating(false);
     setGenerationError(undefined);
+  }
+
+  function switchToManual() {
+    invalidateDraft();
     onManual();
   }
 
   async function generate() {
+    if (!open || pending.current) return;
     if (!prompt.trim()) {
       message.warning(`先说说你想让 ${capabilities.computerLabel} 自动做什么`);
       return;
     }
     setGenerationError(undefined);
+    const request = Symbol();
+    pending.current = request;
     setGenerating(true);
     try {
       const draft = await generateAutomation(prompt);
+      if (pending.current !== request) return;
       onGenerated(draft);
       setPrompt("");
       message.success("自动化草稿已经搭好了");
     } catch (error) {
-      setGenerationError(friendlyError(error));
+      if (pending.current === request) setGenerationError(friendlyError(error));
     } finally {
-      setGenerating(false);
+      if (pending.current === request) {
+        pending.current = null;
+        setGenerating(false);
+      }
     }
   }
 
@@ -55,7 +74,7 @@ export function AutomationModal({ open, capabilities, onCancel, onManual, onGene
         </Space>
       }
       onCancel={() => {
-        setGenerationError(undefined);
+        invalidateDraft();
         onCancel();
       }}
       destroyOnHidden
@@ -72,7 +91,7 @@ export function AutomationModal({ open, capabilities, onCancel, onManual, onGene
           placeholder={`例如：每天晚上 11 点，把下载目录里超过 30 天的安装包移到${capabilities.trashLabel}，完成后发一条通知。`}
           onChange={(event) => {
             setPrompt(event.target.value);
-            setGenerationError(undefined);
+            invalidateDraft();
           }}
         />
         {generationError && (

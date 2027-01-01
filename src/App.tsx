@@ -12,7 +12,7 @@ import {
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import { Alert, Button, Popconfirm, Switch, Tabs, Typography, message } from "antd";
-import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import tickMascot from "./assets/tick-mascot.png";
 import { JobsTable } from "./components/JobsTable";
@@ -75,7 +75,13 @@ function App() {
   const pausedCount = jobs.filter((job) => job.status === "disabled").length;
   const attentionCount = jobs.filter((job) => job.status === "missing" || job.status === "error").length;
 
+  const jobsRequest = useRef(0);
+  const runtimeRequest = useRef(0);
+
   const loadJobs = useCallback(async () => {
+    const request = ++jobsRequest.current;
+    const runtime = ++runtimeRequest.current;
+    setCheckingNode(false);
     setLoading(true);
     setError(undefined);
     const [capabilitiesResult, jobsResult, nodeResult] = await Promise.allSettled([
@@ -83,6 +89,7 @@ function App() {
       listScheduledJobs(),
       getNodeRuntimeStatus(),
     ]);
+    if (request !== jobsRequest.current) return;
     const errors: string[] = [];
 
     if (capabilitiesResult.status === "fulfilled") {
@@ -104,10 +111,11 @@ function App() {
       errors.push(`无法读取任务列表：${friendlyError(jobsResult.reason)}`);
     }
 
-    if (nodeResult.status === "fulfilled") {
-      setNodeRuntime(nodeResult.value);
-    } else {
-      setNodeRuntime({ available: false, reason: friendlyError(nodeResult.reason) });
+    // A manual runtime check can supersede just this part of the refresh.
+    if (runtime === runtimeRequest.current) {
+      setNodeRuntime(nodeResult.status === "fulfilled"
+        ? nodeResult.value
+        : { available: false, reason: friendlyError(nodeResult.reason) });
     }
 
     setError(errors.length > 0 ? errors.join("；") : undefined);
@@ -115,18 +123,26 @@ function App() {
   }, []);
 
   async function recheckNodeRuntime() {
+    const request = ++runtimeRequest.current;
     setCheckingNode(true);
     try {
-      setNodeRuntime(await getNodeRuntimeStatus());
+      const status = await getNodeRuntimeStatus();
+      if (request === runtimeRequest.current) setNodeRuntime(status);
     } catch (err) {
-      setNodeRuntime({ available: false, reason: friendlyError(err) });
+      if (request === runtimeRequest.current) {
+        setNodeRuntime({ available: false, reason: friendlyError(err) });
+      }
     } finally {
-      setCheckingNode(false);
+      if (request === runtimeRequest.current) setCheckingNode(false);
     }
   }
 
   useEffect(() => {
-    loadJobs();
+    void loadJobs();
+    return () => {
+      jobsRequest.current++;
+      runtimeRequest.current++;
+    };
   }, [loadJobs]);
 
   function openAutomation() {
